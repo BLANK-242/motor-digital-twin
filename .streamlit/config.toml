@@ -1,0 +1,45 @@
+# Streamlit settings for the dashboard (src/motor_twin/dashboard/).
+# Run from the repository root:  uv run streamlit run src/motor_twin/dashboard/app.py
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+# Exception type and a generic message only; tracebacks (local paths) go to the console.
+showErrorDetails = "type"
+
+[server]
+# Local only: the dashboard has no login, so it must not listen on the campus network.
+address = "localhost"
+
+[theme]
+base = "light"
+primaryColor = "#1B64BE"
+backgroundColor = "#F3F5F7"
+secondaryBackgroundColor = "#E8ECF0"
+textColor = "#1C232B"
+linkColor = "#1B64BE"
+borderColor = "#D3D9E0"
+dataframeHeaderBackgroundColor = "#E8ECF0"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+baseFontSize = 16
+headingFontSizes = ["1.875rem", "1.5rem", "1.1875rem", "1rem"]
+headingFontWeights = [700, 700, 600, 600]
+font = "'Atkinson Hyperlegible Next':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap, 'Segoe UI', sans-serif"
+codeFont = "'Atkinson Hyperlegible Mono':https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap, Consolas, monospace"
+codeFontSize = "0.9375rem"
+# Status colors (dataviz reference status scale), used by Streamlit's own alerts and badges.
+redColor = "#DC3C3D"
+orangeColor = "#F18A59"
+yellowColor = "#FBB315"
+greenColor = "#0AAC23"
+blueColor = "#1B64BE"
+grayColor = "#7A828C"
+chartCategoricalColors = ["#1B64BE", "#7A828C", "#F47230", "#00B894"]
+
+[theme.sidebar]
+backgroundColor = "#E8ECF0"
+secondaryBackgroundColor = "#FFFFFF"

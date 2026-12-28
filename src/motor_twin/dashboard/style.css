@@ -1,0 +1,671 @@
+/* Dashboard styles (injected by app.py).
+   Control-room HMI: grey at rest, color only for abnormal states, always with an icon and a word. */
+
+:root {
+  --mt-paper: #f3f5f7;
+  --mt-surface: #ffffff;
+  --mt-sunken: #e8ecf0;
+  --mt-ink: #1c232b;
+  --mt-muted: #56606b;
+  --mt-line: #d3d9e0;
+  --mt-accent: #1b64be;
+  --mt-accent-tint: #dae6f5;
+  --mt-good: #0aac23;
+  --mt-warning: #fbb315;
+  --mt-serious: #f18a59;
+  --mt-critical: #dc3c3d;
+  --mt-good-tint: #e3f4e6;
+  --mt-warning-tint: #fef3d6;
+  --mt-serious-tint: #fdebe1;
+  --mt-critical-tint: #fbe5e5;
+  --mt-radius: 6px;
+  --mt-mono: "Atkinson Hyperlegible Mono", Consolas, monospace;
+  /* State symbols (+ − 0 ≠ c): a system face whose zero has no slash, so "0" never reads "Ø". */
+  --mt-sym: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---- Type scale: 30 / 24 / 19 / 16 / 14 px (14 = Streamlit's own control labels) ------- */
+.mt-head h1,
+.mt-ch h2,
+.mt-read h2,
+.mt-diag__label,
+.mt-sig__title {
+  text-wrap: balance;
+}
+
+/* ---- Streamlit frame ---------------------------------------------------------------- */
+[data-testid="stMainBlockContainer"] {
+  padding-top: 2.25rem;
+  padding-bottom: 3rem;
+  max-width: 1360px;
+}
+[data-testid="stSidebarContent"] {
+  padding-bottom: 1.5rem;
+}
+/* Tabs read as section switches at projector distance. */
+[data-testid="stTab"] p {
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* "Défaut injecté": one row of equal segments; the chosen one filled (white on accent 5.8:1). */
+[data-testid="stSidebar"] .stElementContainer:has(> [data-testid="stButtonGroup"]),
+[data-testid="stSidebar"] [data-testid="stButtonGroup"],
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] > div {
+  width: 100%;
+  max-width: none;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] > div {
+  flex-wrap: nowrap;
+}
+[data-testid="stSidebar"] [data-testid="stButtonGroup"] button {
+  flex: 1 1 0;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+}
+/* Must outrank Streamlit's own [data-selected]:not([data-disabled]) rule (3 classes). */
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][data-selected="true"]:not([data-disabled]) {
+  background-color: var(--mt-accent);
+  border-color: var(--mt-accent);
+  color: #ffffff;
+}
+[data-testid="stButtonGroup"] button[data-variant="segmented_control"][data-selected="true"]:not([data-disabled]) p {
+  color: #ffffff;
+  font-weight: 600;
+}
+/* Charts: their data lives in the « Données » tab (table and CSV), so the small chart toolbar
+   (24 px buttons) goes. */
+.stElementContainer:has([data-testid="stVegaLiteChart"]) [data-testid="stElementToolbar"] {
+  display: none;
+}
+/* An empty radio ring in the theme's line color measured 1.2:1 on the sidebar: muted ink
+   (5.4:1) keeps unchecked options visible, above the 3:1 asked of control outlines. */
+[data-testid="stRadio"]
+  [role="radiogroup"]
+  > :not([data-selected="true"])
+  [data-testid="stRadioOption"]
+  > div
+  > div:first-child {
+  border-color: var(--mt-muted);
+}
+/* Visible keyboard focus where Streamlit draws none. */
+[data-testid="stNumberInputField"]:focus-visible {
+  outline: 2px solid var(--mt-accent);
+  outline-offset: -2px;
+}
+/* Slider ranges (0 s … 60 min, +10 % … +100 %) stay visible, not only on hover. */
+[data-testid="stSliderTickBar"] {
+  opacity: 1 !important;
+}
+/* The collapsed sidebar's opener: a labelled 44 px button (on phones it is the only way to
+   reach the scenario). */
+[data-testid="stExpandSidebarButton"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: auto;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem 0 0.5rem;
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius);
+}
+[data-testid="stExpandSidebarButton"]::after {
+  content: "Scénario";
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mt-ink);
+}
+[data-testid="stMain"]:focus-visible,
+main:focus-visible {
+  outline: 2px solid var(--mt-accent);
+  outline-offset: -2px;
+}
+
+/* ---- Icons -------------------------------------------------------------------------- */
+/* st.html strips inline SVG, so each icon is a mask over currentColor (24-unit grid, 2 px
+   strokes). Shapes: circle-check (good), triangle (warning), circle-question (serious),
+   octagon-exclamation (critical). */
+.ico {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.ico::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat;
+  mask: var(--ico) center / contain no-repeat;
+}
+.ico--good {
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12.5 2.8 2.8L16.5 9.5'/%3E%3C/svg%3E");
+}
+.ico--warning {
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 21.5 20h-19Z'/%3E%3Cpath d='M12 10v4.5M12 17.4v.1'/%3E%3C/svg%3E");
+}
+.ico--serious {
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.9v.1'/%3E%3C/svg%3E");
+}
+.ico--critical {
+  --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3Z'/%3E%3Cpath d='M12 7.5v5.5M12 16.4v.1'/%3E%3C/svg%3E");
+}
+
+/* ---- Header ------------------------------------------------------------------------- */
+.mt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.mt-head h1 {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  font-size: 1.875rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mt-ink);
+}
+.mt-head p {
+  margin: 0;
+  max-width: 64ch;
+  color: var(--mt-muted);
+}
+.mt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--mt-radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mt-chip--sim {
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-line);
+  color: var(--mt-ink);
+}
+.mt-chip--sim::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--mt-accent);
+}
+
+/* ---- Cards -------------------------------------------------------------------------- */
+.mt-card {
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius);
+  padding: 1rem 1.125rem;
+}
+
+/* ---- Diagnosis card ----------------------------------------------------------------- */
+.mt-diag {
+  border-left: 6px solid var(--st);
+  box-shadow: 0 1px 2px rgb(28 35 43 / 6%), 0 6px 16px rgb(28 35 43 / 6%);
+}
+.mt-diag--good { --st: var(--mt-good); --st-tint: var(--mt-good-tint); }
+.mt-diag--warning { --st: var(--mt-warning); --st-tint: var(--mt-warning-tint); }
+.mt-diag--serious { --st: var(--mt-serious); --st-tint: var(--mt-serious-tint); }
+.mt-diag--critical { --st: var(--mt-critical); --st-tint: var(--mt-critical-tint); }
+.mt-diag__status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.mt-diag__status .ico {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--mt-radius);
+  background: var(--st);
+  color: var(--mt-ink);
+}
+.mt-diag__status .ico::before {
+  inset: 0.1875rem;
+}
+.mt-diag__label {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.mt-diag__when {
+  margin: 0 0 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.mt-diag__truth {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--mt-muted);
+}
+.mt-verdict {
+  display: inline-block;
+  margin-left: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--mt-radius);
+  font-weight: 600;
+  color: var(--mt-ink);
+  white-space: nowrap;
+}
+.mt-verdict--ok { background: var(--mt-good-tint); }
+.mt-verdict--ok::before { content: "✓ "; }
+.mt-verdict--bad { background: var(--mt-critical-tint); }
+.mt-verdict--bad::before { content: "✕ "; }
+.mt-verdict--pending { background: var(--mt-sunken); }
+
+/* ---- 3-step trace ------------------------------------------------------------------- */
+/* Streamlit styles every ol/li with a 2em indent: reset it with a stronger selector. */
+ol.mt-steps {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.75rem 0 0 !important;
+  padding: 0 !important;
+}
+ol.mt-steps > li.mt-step {
+  counter-increment: step;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  margin: 0 !important;
+  padding: 0.5rem 0.75rem;
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius);
+}
+.mt-step::before {
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--mt-sunken);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.mt-step__name {
+  flex: 1 1 11rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.mt-step__name small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--mt-muted);
+}
+.mt-step__result {
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--mt-radius);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.mt-step--ok .mt-step__result { background: var(--mt-good-tint); }
+.mt-step--ok .mt-step__result::before { content: "✓ "; }
+.mt-step--bad .mt-step__result { background: var(--mt-critical-tint); }
+.mt-step--bad .mt-step__result::before { content: "✕ "; }
+.mt-step--skip .mt-step__result {
+  background: var(--mt-sunken);
+  font-weight: 400;
+  color: var(--mt-muted);
+}
+/* Step 3 names a fault: its status icon and tint, as on the diagnosis card (not a ✕). */
+.mt-step--good { --st: var(--mt-good); --st-tint: var(--mt-good-tint); }
+.mt-step--warning { --st: var(--mt-warning); --st-tint: var(--mt-warning-tint); }
+.mt-step--serious { --st: var(--mt-serious); --st-tint: var(--mt-serious-tint); }
+.mt-step--critical { --st: var(--mt-critical); --st-tint: var(--mt-critical-tint); }
+.mt-step--found .mt-step__result {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: var(--st-tint);
+  box-shadow: inset 3px 0 0 var(--st);
+}
+.mt-step--found .mt-step__result .ico {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ---- Signature table ---------------------------------------------------------------- */
+.mt-sig {
+  padding: 0.875rem 1rem 0.75rem;
+}
+.mt-sig__scroll {
+  overflow-x: auto;
+}
+.mt-sig__scroll:focus-visible {
+  outline: 2px solid var(--mt-accent);
+  outline-offset: 2px;
+  border-radius: var(--mt-radius);
+}
+.mt-sig table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mt-sig h2.mt-sig__title {
+  margin: 0 0 0.625rem;
+  padding: 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--mt-ink);
+}
+.mt-sig th,
+.mt-sig td {
+  padding: 0.3125rem 0.5rem;
+  border-bottom: 1px solid var(--mt-line);
+  text-align: center;
+  vertical-align: middle;
+  color: var(--mt-ink);
+}
+.mt-sig thead th {
+  vertical-align: bottom;
+  font-weight: 600;
+}
+.mt-sig thead th .sym {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.mt-sig th small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--mt-muted);
+}
+.mt-sig thead th:first-child,
+.mt-sig tbody th,
+.mt-sig tfoot th {
+  width: 42%;  /* room for the label on one or two lines: the Observé row must fit at 768 px */
+  text-align: left;
+}
+.mt-sig tbody th {
+  font-weight: 600;
+}
+.mt-sig td {
+  font-family: var(--mt-sym);
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.mt-sig td.exp--cond {
+  font-weight: 400;
+  color: var(--mt-muted);
+}
+.mt-sig tr.is-dim th,
+.mt-sig tr.is-dim td {
+  color: var(--mt-muted);
+  font-weight: 400;
+}
+.mt-sig tr.is-match th,
+.mt-sig tr.is-match td {
+  background: var(--mt-accent-tint);
+}
+.mt-sig tr.is-match th {
+  box-shadow: inset 4px 0 0 var(--mt-accent);
+}
+.mt-sig tr.is-match th::before {
+  content: "✓ ";
+  color: var(--mt-accent);
+}
+.mt-sig tfoot th,
+.mt-sig tfoot td {
+  background: var(--mt-sunken);
+  border-bottom: none;
+}
+.mt-sig tfoot td.obs--plus,
+.mt-sig tfoot td.obs--minus {
+  background: var(--mt-critical-tint);
+  box-shadow: inset 0 -3px 0 var(--mt-critical);
+}
+/* Signature moment: a cell of the observed row, or a fault row, that changed since the last
+   render takes its new state with a short tint (reduced motion: instant, see the end). */
+@keyframes mt-arrive {
+  from { background-color: #c9dbf2; }
+}
+.mt-sig tfoot td.is-changed,
+.mt-sig tr.is-new th,
+.mt-sig tr.is-new td {
+  animation: mt-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mt-sig__legend {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--mt-muted);
+}
+.mt-sig__legend b {
+  font-family: var(--mt-sym);
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+
+/* ---- Charts: legend and headings ---------------------------------------------------- */
+.mt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  color: var(--mt-ink);
+}
+.mt-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+.mt-sw {
+  width: 1.375rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sw);
+}
+.mt-ch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.mt-ch h2 {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--mt-ink);
+}
+.mt-ch h2 .unit {
+  font-weight: 400;
+  color: var(--mt-muted);
+}
+.mt-ch h2 .sym {
+  font-weight: 700;
+}
+.mt-rstate {
+  font-size: 0.875rem;
+  color: var(--mt-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mt-rstate--alarm {
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--mt-radius);
+  background: var(--mt-critical-tint);
+  box-shadow: inset 3px 0 0 var(--mt-critical);
+  font-weight: 600;
+  color: var(--mt-ink);
+}
+.mt-note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--mt-muted);
+}
+
+/* ---- Reading note (residuals tab) --------------------------------------------------- */
+.mt-read h2 {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--mt-ink);
+}
+.mt-read p {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--mt-ink);
+}
+.mt-read p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Sidebar ------------------------------------------------------------------------ */
+.mt-side-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+
+/* ---- Sidebar nameplate -------------------------------------------------------------- */
+.mt-plate {
+  padding: 0.75rem 0.875rem;
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-line);
+  border-radius: var(--mt-radius);
+}
+.mt-plate__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--mt-ink);
+}
+.mt-plate dl {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+/* One parameter per row (symbol | value and unit): the 260 px sidebar has no room for two. */
+.mt-plate__cell {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  align-items: baseline;
+  margin: 0;
+}
+.mt-plate dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mt-muted);
+}
+.mt-plate dd {
+  margin: 0;
+  font-family: var(--mt-mono);
+  font-size: 1rem;
+  color: var(--mt-ink);
+}
+.mt-plate dd .num {
+  white-space: nowrap;
+}
+.mt-plate dd .unit {
+  display: inline-block;
+  white-space: nowrap;
+  margin-left: 0.25rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--mt-muted);
+}
+
+/* ---- Time cursor: sticky above the card and the table ------------------------------ */
+/* Sticky on Streamlit's wrapper: the keyed block itself is exactly as tall as its parent. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-mt-cursor) {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.st-key-mt-cursor {
+  min-height: 5.5rem;  /* reserved: the slider and button mount late */
+  margin-bottom: 0.75rem;
+  box-shadow: 0 6px 8px -6px rgba(28, 35, 43, 0.15);
+  padding: 0.5rem 0 0.75rem;
+  background: var(--mt-paper);
+  border-bottom: 1px solid var(--mt-line);
+}
+
+/* ---- Small screens ------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  [data-testid="stLayoutWrapper"]:has(> .st-key-mt-cursor) {
+    position: static;
+  }
+  .st-key-mt-cursor {
+    min-height: 7rem;
+    box-shadow: none;
+  }
+  /* Clear Streamlit's 60 px header bar, which overlays the page on phones. */
+  [data-testid="stMainBlockContainer"] {
+    padding-top: 4.5rem;
+  }
+  /* The table scrolls sideways under a sticky first column, so each row keeps its name. */
+  .mt-sig thead th:first-child,
+  .mt-sig tbody th,
+  .mt-sig tfoot th {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right: 1px solid var(--mt-line);
+  }
+  .mt-sig thead th:first-child,
+  .mt-sig tbody tr:not(.is-match) th {
+    background: var(--mt-surface);
+  }
+  .mt-head {
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .mt-head h1 {
+    font-size: 1.5rem;
+  }
+  .mt-diag__label {
+    font-size: 1.1875rem;
+  }
+  /* Touch: 44 px targets (measured in the open sidebar at 375 px: radio rows 22 px, seed field
+     36 px, its − + buttons 32 × 38, close button 28 × 28). */
+  [data-testid="stElementToolbar"] button,
+  [data-testid="stNumberInput"] button,
+  [data-testid="stSidebarCollapseButton"] button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  [data-testid="stRadio"] [role="radiogroup"] > *,
+  [data-testid="stNumberInputContainer"] {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
